@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BRILink AldiBangunan – Pencatat Transaksi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bri:#003D7A;
+  --bri2:#0057A8;
+  --bri-light:#E8F1FB;
+  --sky:#38BDF8;
+  --gold:#F59E0B;
+  --green:#10B981;
+  --red:#EF4444;
+  --bg:#F0F4FA;
+  --white:#FFFFFF;
+  --card:#FFFFFF;
+  --border:#DDE4F0;
+  --text:#1A2540;
+  --muted:#6B7A99;
+  --radius:16px;
+  --shadow:0 2px 16px rgba(0,61,122,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--bri) 0%,var(--bri2) 60%,#0073D1 100%);padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,61,122,.25)}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:40px;height:40px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:900;color:var(--bri);letter-spacing:-1px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.brand-name{color:#fff;font-weight:800;font-size:1.1rem;line-height:1.1}
+.brand-name span{display:block;font-size:.65rem;font-weight:500;opacity:.75;letter-spacing:.5px;text-transform:uppercase}
+.header-date{color:rgba(255,255,255,.7);font-size:.78rem;text-align:right}
+.header-date strong{display:block;color:#fff;font-size:.9rem}
+
+/* NAV TABS */
+.nav-wrap{background:#fff;border-bottom:2px solid var(--border);position:sticky;top:62px;z-index:99}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto}
+.nav-tab{padding:14px 22px;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.18s;display:flex;align-items:center;gap:7px}
+.nav-tab.active{color:var(--bri);border-bottom-color:var(--bri)}
+.nav-tab:hover:not(.active){color:var(--text);background:var(--bg)}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:28px 20px}
+.page{display:none}.page.active{display:block}
+
+/* SECTION TITLE */
+.sec-head{margin-bottom:22px}
+.sec-head h2{font-size:1.25rem;font-weight:800;color:var(--bri)}
+.sec-head p{font-size:.82rem;color:var(--muted);margin-top:3px}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:28px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:20px 22px;border:1px solid var(--border);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;right:-16px;top:-16px;width:72px;height:72px;border-radius:50%;opacity:.08}
+.stat-card.blue::before{background:var(--bri);opacity:.12}
+.stat-card.green::before{background:var(--green)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.sky::before{background:var(--sky)}
+.stat-card .s-icon{font-size:1.4rem;margin-bottom:8px}
+.stat-card .s-label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-card .s-value{font-size:1.55rem;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--text)}
+.stat-card .s-value.green{color:var(--green)}
+.stat-card .s-value.gold{color:var(--gold)}
+.stat-card .s-value.blue{color:var(--bri)}
+.stat-card .s-sub{font-size:.73rem;color:var(--muted);margin-top:4px}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+.card-title{font-size:.95rem;font-weight:800;color:var(--bri);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card-title .ct-icon{width:30px;height:30px;background:var(--bri-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.field label{display:block;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+input,select{width:100%;background:#F8FAFF;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:.9rem;outline:none;transition:.18s}
+input:focus,select:focus{border-color:var(--bri2);background:#fff;box-shadow:0 0 0 3px rgba(0,87,168,.1)}
+select option{background:#fff}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:9px;border:none;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:.18s}
+.btn-primary{background:var(--bri);color:#fff}
+.btn-primary:hover{background:var(--bri2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,61,122,.25)}
+.btn-danger{background:#FEE2E2;color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-ghost{background:var(--bg);color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--border);color:var(--text)}
+.btn-sm{padding:6px 13px;font-size:.78rem;border-radius:7px}
+.btn-success{background:#D1FAE5;color:var(--green)}
+.btn-success:hover{background:var(--green);color:#fff}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1.5px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:#F4F7FF;padding:11px 16px;text-align:left;font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+td{padding:11px 16px;border-top:1px solid var(--border);font-size:.85rem;vertical-align:middle}
+tr:hover td{background:#FAFBFF}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700}
+.badge-blue{background:var(--bri-light);color:var(--bri)}
+.badge-green{background:#D1FAE5;color:#065F46}
+.badge-gold{background:#FEF3C7;color:#92400E}
+
+/* TRANSAKSI INPUT */
+.tx-type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-bottom:20px}
+.tx-type-btn{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;transition:.18s;user-select:none}
+.tx-type-btn:hover{border-color:var(--bri2);background:var(--bri-light)}
+.tx-type-btn.selected{border-color:var(--bri);background:var(--bri-light);box-shadow:0 0 0 3px rgba(0,87,168,.1)}
+.tx-type-btn .tt-icon{font-size:1.6rem;margin-bottom:6px}
+.tx-type-btn .tt-name{font-size:.78rem;font-weight:700;color:var(--text)}
+.tx-type-btn .tt-fee{font-size:.7rem;color:var(--green);font-weight:600;margin-top:2px;font-family:'JetBrains Mono',monospace}
+
+/* REKAP TABLE */
+.rekap-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:14px}
+.rekap-row:last-child{border-bottom:none}
+.rekap-icon{width:40px;height:40px;border-radius:10px;background:var(--bri-light);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.rekap-info{flex:1}
+.rekap-info .ri-name{font-size:.88rem;font-weight:700;color:var(--text)}
+.rekap-info .ri-count{font-size:.73rem;color:var(--muted);margin-top:2px}
+.rekap-profit{text-align:right}
+.rekap-profit .rp-val{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.95rem;color:var(--green)}
+.rekap-profit .rp-label{font-size:.68rem;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-weight:700;font-size:.875rem;z-index:999;pointer-events:none;transform:translateY(60px);opacity:0;transition:.28s;color:#fff}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+
+/* HISTORY FILTER */
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filter-row select,.filter-row input{max-width:200px}
+
+/* Empty */
+.empty-state{text-align:center;padding:40px;color:var(--muted)}
+.empty-state .e-icon{font-size:2.5rem;margin-bottom:10px}
+
+/* progress bar */
+.prog-bar{height:6px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--bri),var(--sky));border-radius:99px;transition:.5s}
+
+@media(max-width:600px){
+  .main{padding:16px 12px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">BRI</div>
+      <div class="brand-name">BRILink AldiBangunan<span>Pencatat Transaksi Harian</span></div>
+    </div>
+    <div class="header-date">
+      <strong id="hdr-date"></strong>
+      <span id="hdr-time"></span>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="goPage('dashboard')">📊 Dasbor</button>
+    <button class="nav-tab" onclick="goPage('jenis')">⚙️ Jenis Transaksi</button>
+    <button class="nav-tab" onclick="goPage('catat')">✏️ Catat Transaksi</button>
+    <button class="nav-tab" onclick="goPage('rekap')">📈 Rekap & Keuntungan</button>
+    <button class="nav-tab" onclick="goPage('riwayat')">🧾 Riwayat</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="sec-head">
+    <h2>Selamat datang 👋</h2>
+    <p>Ringkasan aktivitas BRILink Agen hari ini</p>
+  </div>
+  <div class="stats-grid" id="dash-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card" id="dash-rekap-card">
+      <div class="card-title"><div class="ct-icon">📈</div>Keuntungan per Jenis</div>
+      <div id="dash-rekap"></div>
+    </div>
+    <div class="card" id="dash-recent-card">
+      <div class="card-title"><div class="ct-icon">🕐</div>Transaksi Terbaru</div>
+      <div id="dash-recent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JENIS TRANSAKSI ===== -->
+<div class="page" id="page-jenis">
+  <div class="sec-head">
+    <h2>⚙️ Jenis Transaksi</h2>
+    <p>Kelola jenis layanan dan keuntungan per transaksi</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">➕</div>Tambah / Edit Jenis</div>
+    <div class="form-grid">
+      <div class="field"><label>Nama Layanan</label><input id="j-name" placeholder="Tarik Tunai"/></div>
+      <div class="field"><label>Ikon (emoji)</label><input id="j-icon" placeholder="💵" maxlength="4"/></div>
+      <div class="field"><label>Keuntungan per Transaksi (Rp)</label><input id="j-fee" type="number" placeholder="2000" min="0"/></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="saveJenis()">💾 Simpan</button>
+      <button class="btn btn-ghost" onclick="clearJenisForm()">✖ Bersihkan</button>
+    </div>
+    <input type="hidden" id="j-edit-id"/>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">📋</div>Daftar Layanan</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Layanan</th><th>Keuntungan / Trx</th><th>Total Trx</th><th>Total Untung</th><th>Aksi</th></tr></thead>
+        <tbody id="jenis-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CATAT TRANSAKSI ===== -->
+<div class="page" id="page-catat">
+  <div class="sec-head">
+    <h2>✏️ Catat Transaksi</h2>
+    <p>Pilih jenis layanan lalu catat jumlah transaksi</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">🏷️</div>Pilih Jenis Layanan</div>
+    <div class="tx-type-grid" id="tx-type-grid">
+      <div class="empty-state"><div class="e-icon">⚙️</div>Belum ada jenis transaksi.<br/>Tambahkan di menu <strong>Jenis Transaksi</strong>.</div>
+    </div>
+  </div>
+  <div class="card" id="catat-form-card" style="display:none">
+    <div class="card-title"><div class="ct-icon">✏️</div>Detail Transaksi</div>
+    <div class="form-grid">
+      <div class="field"><label>Jenis Dipilih</label><input id="c-jenis-display" readonly/></div>
+      <div class="field"><label>Jumlah Transaksi</label><input id="c-jumlah" type="number" min="1" value="1" oninput="updateCatatPreview()"/></div>
+      <div class="field"><label>Catatan (opsional)</label><input id="c-note" placeholder="Nama nasabah, keterangan..."/></div>
+    </div>
+    <div style="background:var(--bri-light);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px">Estimasi Keuntungan</div>
+        <div style="font-size:1.5rem;font-weight:900;color:var(--green);font-family:'JetBrains Mono',monospace" id="catat-preview">Rp 0</div>
+      </div>
+      <div style="font-size:2rem">💰</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="simpanTx()">✅ Simpan Transaksi</button>
+      <button class="btn btn-ghost" onclick="clearCatat()">✖ Batal</button>
+    </div>
+    <input type="hidden" id="c-jenis-id"/>
+  </div>
+</div>
+
+<!-- ===== REKAP ===== -->
+<div class="page" id="page-rekap">
+  <div class="sec-head">
+    <h2>📈 Rekap & Keuntungan</h2>
+    <p>Ringkasan total transaksi dan keuntungan</p>
+  </div>
+  <div class="stats-grid" id="rekap-stats"></div>
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">📊</div>Keuntungan per Jenis Layanan</div>
+    <div id="rekap-detail"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">📅</div>Filter Periode</div>
+    <div class="filter-row">
+      <div class="field"><label>Dari</label><input type="date" id="f-from"/></div>
+      <div class="field"><label>Sampai</label><input type="date" id="f-to"/></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn btn-primary btn-sm" onclick="applyFilter()">🔍 Tampilkan</button></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn btn-ghost btn-sm" onclick="resetFilter()">✖ Reset</button></div>
+    </div>
+    <div id="rekap-filter-result"></div>
+  </div>
+</div>
+
+<!-- ===== RIWAYAT ===== -->
+<div class="page" id="page-riwayat">
+  <div class="sec-head">
+    <h2>🧾 Riwayat Transaksi</h2>
+    <p>Semua catatan transaksi yang pernah diinput</p>
+  </div>
+  <div class="card">
+    <div class="filter-row">
+      <select id="rw-filter-jenis" onchange="renderRiwayat()">
+        <option value="">Semua Jenis</option>
+      </select>
+      <input type="date" id="rw-filter-date" onchange="renderRiwayat()" style="max-width:180px"/>
+      <button class="btn btn-ghost btn-sm" onclick="clearRiwayatFilter()">✖ Reset</button>
+      <button class="btn btn-danger btn-sm" onclick="hapusSemua()" style="margin-left:auto">🗑️ Hapus Semua</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Waktu</th><th>Layanan</th><th>Jumlah Trx</th><th>Keuntungan</th><th>Catatan</th><th>Aksi</th></tr></thead>
+        <tbody id="rw-tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="rw-empty" style="display:none">
+      <div class="e-icon">🧾</div>Belum ada riwayat transaksi
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+let jenis = JSON.parse(localStorage.getItem('bl_jenis')||'[]');
+let transaksi = JSON.parse(localStorage.getItem('bl_transaksi')||'[]');
+let selectedJenisId = null;
+let filterActive = false;
+
+// Seed default jenis
+if(!jenis.length){
+  jenis = [
+    {id:1,name:'Tarik Tunai',icon:'💵',fee:2000},
+    {id:2,name:'Setor Tunai',icon:'🏦',fee:2000},
+    {id:3,name:'Transfer',icon:'↔️',fee:3000},
+    {id:4,name:'Bayar Listrik',icon:'⚡',fee:2500},
+    {id:5,name:'Bayar BPJS',icon:'🏥',fee:2500},
+    {id:6,name:'Isi Pulsa / Data',icon:'📱',fee:1500},
+    {id:7,name:'Bayar PDAM',icon:'💧',fee:2000},
+    {id:8,name:'Angsuran / Kredit',icon:'📝',fee:3000},
+  ];
+  save();
+}
+
+function save(){
+  localStorage.setItem('bl_jenis',JSON.stringify(jenis));
+  localStorage.setItem('bl_transaksi',JSON.stringify(transaksi));
+}
+
+function rp(n){return 'Rp '+Number(n).toLocaleString('id-ID')}
+function nextJenisId(){return jenis.length?Math.max(...jenis.map(j=>j.id))+1:1}
+function nextTxId(){return transaksi.length?Math.max(...transaksi.map(t=>t.id))+1:1}
+function showToast(msg,ok=true){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+(ok?'ok':'err');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Clock
+function updateClock(){
+  const now=new Date();
+  document.getElementById('hdr-date').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('hdr-time').textContent=now.toLocaleTimeString('id-ID');
+}
+setInterval(updateClock,1000);updateClock();
+
+// ============ NAV ============
+function goPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const pages=['dashboard','jenis','catat','rekap','riwayat'];
+  document.querySelectorAll('.nav-tab')[pages.indexOf(p)].classList.add('active');
+  const renders={dashboard:renderDashboard,jenis:renderJenis,catat:renderCatatPage,rekap:renderRekap,riwayat:renderRiwayat};
+  if(renders[p])renders[p]();
+}
+
+// ============ JENIS ============
+function saveJenis(){
+  const name=document.getElementById('j-name').value.trim();
+  const icon=document.getElementById('j-icon').value.trim()||'💳';
+  const fee=parseFloat(document.getElementById('j-fee').value)||0;
+  const editId=document.getElementById('j-edit-id').value;
+  if(!name){showToast('Nama layanan wajib diisi!',false);return;}
+  if(editId){
+    const idx=jenis.findIndex(j=>j.id==editId);
+    jenis[idx]={...jenis[idx],name,icon,fee};
+    showToast('✅ Layanan diperbarui!');
+  } else {
+    jenis.push({id:nextJenisId(),name,icon,fee});
+    showToast('✅ Layanan ditambahkan!');
+  }
+  save();clearJenisForm();renderJenis();
+}
+function editJenis(id){
+  const j=jenis.find(x=>x.id===id);
+  document.getElementById('j-name').value=j.name;
+  document.getElementById('j-icon').value=j.icon;
+  document.getElementById('j-fee').value=j.fee;
+  document.getElementById('j-edit-id').value=j.id;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteJenis(id){
+  if(!confirm('Hapus jenis ini? Riwayat transaksinya tetap tersimpan.'))return;
+  jenis=jenis.filter(j=>j.id!==id);
+  save();renderJenis();showToast('Layanan dihapus.');
+}
+function clearJenisForm(){
+  ['j-name','j-icon','j-fee','j-edit-id'].forEach(id=>document.getElementById(id).value='');
+}
+function renderJenis(){
+  const tbody=document.getElementById('jenis-tbody');
+  if(!jenis.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px">Belum ada layanan</td></tr>';return;}
+  tbody.innerHTML=jenis.map(j=>{
+    const txCount=transaksi.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.jumlah,0);
+    const totalUntung=txCount*j.fee;
+    return `<tr>
+      <td><span style="font-size:1.2rem">${j.icon}</span> <strong>${j.name}</strong></td>
+      <td><span style="font-family:'JetBrains Mono',monospace;color:var(--green);font-weight:700">${rp(j.fee)}</span></td>
+      <td><span class="badge badge-blue">${txCount} trx</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--green)">${rp(totalUntung)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="editJenis(${j.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteJenis(${j.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ============ CATAT ============
+function renderCatatPage(){
+  const grid=document.getElementById('tx-type-grid');
+  if(!jenis.length){
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">⚙️</div>Belum ada jenis transaksi.<br/>Tambahkan di menu <strong>Jenis Transaksi</strong>.</div>';
+    return;
+  }
+  grid.innerHTML=jenis.map(j=>`
+    <div class="tx-type-btn ${selectedJenisId===j.id?'selected':''}" onclick="selectJenis(${j.id})">
+      <div class="tt-icon">${j.icon}</div>
+      <div class="tt-name">${j.name}</div>
+      <div class="tt-fee">+${rp(j.fee)}/trx</div>
+    </div>
+  `).join('');
+  document.getElementById('catat-form-card').style.display=selectedJenisId?'block':'none';
+  if(selectedJenisId)updateCatatPreview();
+}
+function selectJenis(id){
+  selectedJenisId=id;
+  const j=jenis.find(x=>x.id===id);
+  document.getElementById('c-jenis-display').value=j.icon+' '+j.name;
+  document.getElementById('c-jenis-id').value=id;
+  document.getElementById('c-jumlah').value=1;
+  renderCatatPage();
+  document.getElementById('catat-form-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+  updateCatatPreview();
+}
+function updateCatatPreview(){
+  if(!selectedJenisId)return;
+  const j=jenis.find(x=>x.id===selectedJenisId);
+  const jumlah=parseInt(document.getElementById('c-jumlah').value)||0;
+  document.getElementById('catat-preview').textContent=rp(j.fee*jumlah);
+}
+function simpanTx(){
+  const jenisId=parseInt(document.getElementById('c-jenis-id').value);
+  const jumlah=parseInt(document.getElementById('c-jumlah').value)||0;
+  const note=document.getElementById('c-note').value.trim();
+  if(!jenisId){showToast('Pilih jenis transaksi!',false);return;}
+  if(jumlah<1){showToast('Jumlah minimal 1!',false);return;}
+  const j=jenis.find(x=>x.id===jenisId);
+  transaksi.push({id:nextTxId(),jenisId,namaJenis:j.name,icon:j.icon,fee:j.fee,jumlah,keuntungan:j.fee*jumlah,note,date:new Date().toISOString()});
+  save();
+  showToast(`✅ ${jumlah} transaksi ${j.name} disimpan! +${rp(j.fee*jumlah)}`);
+  clearCatat();
+}
+function clearCatat(){
+  selectedJenisId=null;
+  document.getElementById('c-jumlah').value=1;
+  document.getElementById('c-note').value='';
+  document.getElementById('catat-form-card').style.display='none';
+  renderCatatPage();
+}
+
+// ============ REKAP ============
+function renderRekap(){
+  const todayStr=new Date().toDateString();
+  const todayTx=transaksi.filter(t=>new Date(t.date).toDateString()===todayStr);
+  const totalTrxHari=todayTx.reduce((a,t)=>a+t.jumlah,0);
+  const totalUntungHari=todayTx.reduce((a,t)=>a+t.keuntungan,0);
+  const totalTrxAll=transaksi.reduce((a,t)=>a+t.jumlah,0);
+  const totalUntungAll=transaksi.reduce((a,t)=>a+t.keuntungan,0);
+  document.getElementById('rekap-stats').innerHTML=`
+    <div class="stat-card blue"><div class="s-icon">📊</div><div class="s-label">Trx Hari Ini</div><div class="s-value blue">${totalTrxHari}</div><div class="s-sub">transaksi</div></div>
+    <div class="stat-card green"><div class="s-icon">💰</div><div class="s-label">Untung Hari Ini</div><div class="s-value green">${rp(totalUntungHari)}</div><div class="s-sub">estimasi keuntungan</div></div>
+    <div class="stat-card gold"><div class="s-icon">📈</div><div class="s-label">Total Semua Trx</div><div class="s-value gold">${totalTrxAll}</div><div class="s-sub">sejak awal</div></div>
+    <div class="stat-card sky"><div class="s-icon">🏆</div><div class="s-label">Total Untung</div><div class="s-value blue">${rp(totalUntungAll)}</div><div class="s-sub">kumulatif</div></div>
+  `;
+  renderRekapDetail(transaksi);
+}
+function renderRekapDetail(data){
+  const el=document.getElementById('rekap-detail');
+  if(!jenis.length){el.innerHTML='<div class="empty-state"><div class="e-icon">📊</div>Belum ada data</div>';return;}
+  const maxUntung=Math.max(...jenis.map(j=>data.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.keuntungan,0)),1);
+  el.innerHTML=jenis.map(j=>{
+    const txData=data.filter(t=>t.jenisId===j.id);
+    const count=txData.reduce((a,t)=>a+t.jumlah,0);
+    const untung=txData.reduce((a,t)=>a+t.keuntungan,0);
+    const pct=Math.round((untung/maxUntung)*100);
+    return `<div class="rekap-row">
+      <div class="rekap-icon">${j.icon}</div>
+      <div class="rekap-info">
+        <div class="ri-name">${j.name}</div>
+        <div class="ri-count">${count} transaksi · ${rp(j.fee)}/trx</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="rekap-profit">
+        <div class="rp-val">${rp(untung)}</div>
+        <div class="rp-label">keuntungan</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function applyFilter(){
+  const from=document.getElementById('f-from').value;
+  const to=document.getElementById('f-to').value;
+  if(!from&&!to){showToast('Isi setidaknya satu tanggal.',false);return;}
+  const filtered=transaksi.filter(t=>{
+    const d=new Date(t.date);
+    const afterFrom=from?d>=new Date(from):true;
+    const beforeTo=to?d<=new Date(to+'T23:59:59'):true;
+    return afterFrom&&beforeTo;
+  });
+  const totalTrx=filtered.reduce((a,t)=>a+t.jumlah,0);
+  const totalUntung=filtered.reduce((a,t)=>a+t.keuntungan,0);
+  const el=document.getElementById('rekap-filter-result');
+  el.innerHTML=`
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px">
+      <div class="stat-card" style="flex:1;min-width:160px"><div class="s-icon">📊</div><div class="s-label">Total Transaksi</div><div class="s-value blue">${totalTrx}</div></div>
+      <div class="stat-card" style="flex:1;min-width:160px"><div class="s-icon">💰</div><div class="s-label">Total Untung</div><div class="s-value green">${rp(totalUntung)}</div></div>
+    </div>
+  `;
+  renderRekapDetail(filtered);
+  filterActive=true;
+}
+function resetFilter(){
+  document.getElementById('f-from').value='';
+  document.getElementById('f-to').value='';
+  document.getElementById('rekap-filter-result').innerHTML='';
+  renderRekapDetail(transaksi);
+  filterActive=false;
+}
+
+// ============ RIWAYAT ============
+function renderRiwayat(){
+  const filterJenis=document.getElementById('rw-filter-jenis').value;
+  const filterDate=document.getElementById('rw-filter-date').value;
+
+  // populate filter select
+  const sel=document.getElementById('rw-filter-jenis');
+  const existing=[...sel.options].map(o=>o.value);
+  jenis.forEach(j=>{
+    if(!existing.includes(String(j.id))){
+      const opt=document.createElement('option');
+      opt.value=j.id;opt.textContent=j.icon+' '+j.name;
+      sel.appendChild(opt);
+    }
+  });
+
+  let data=[...transaksi].reverse();
+  if(filterJenis)data=data.filter(t=>String(t.jenisId)===filterJenis);
+  if(filterDate)data=data.filter(t=>t.date.startsWith(filterDate));
+
+  const tbody=document.getElementById('rw-tbody');
+  const empty=document.getElementById('rw-empty');
+  if(!data.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  tbody.innerHTML=data.map(t=>`<tr>
+    <td style="font-size:.78rem;color:var(--muted)">${new Date(t.date).toLocaleString('id-ID')}</td>
+    <td><span style="font-size:1.1rem">${t.icon}</span> <strong>${t.namaJenis}</strong></td>
+    <td><span class="badge badge-blue">${t.jumlah}×</span></td>
+    <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--green)">${rp(t.keuntungan)}</td>
+    <td style="color:var(--muted);font-size:.8rem">${t.note||'–'}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="hapusTx(${t.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+function hapusTx(id){
+  if(!confirm('Hapus transaksi ini?'))return;
+  transaksi=transaksi.filter(t=>t.id!==id);
+  save();renderRiwayat();renderDashboard();showToast('Transaksi dihapus.');
+}
+function hapusSemua(){
+  if(!confirm('Hapus SEMUA riwayat transaksi? Tindakan ini tidak bisa dibatalkan!'))return;
+  transaksi=[];save();renderRiwayat();renderDashboard();showToast('Semua riwayat dihapus.');
+}
+function clearRiwayatFilter(){
+  document.getElementById('rw-filter-jenis').value='';
+  document.getElementById('rw-filter-date').value='';
+  renderRiwayat();
+}
+
+// ============ DASHBOARD ============
+function renderDashboard(){
+  const todayStr=new Date().toDateString();
+  const todayTx=transaksi.filter(t=>new Date(t.date).toDateString()===todayStr);
+  const totalTrxHari=todayTx.reduce((a,t)=>a+t.jumlah,0);
+  const totalUntungHari=todayTx.reduce((a,t)=>a+t.keuntungan,0);
+  const totalTrxAll=transaksi.reduce((a,t)=>a+t.jumlah,0);
+  const totalUntungAll=transaksi.reduce((a,t)=>a+t.keuntungan,0);
+
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card blue"><div class="s-icon">📊</div><div class="s-label">Transaksi Hari Ini</div><div class="s-value blue">${totalTrxHari}</div><div class="s-sub">${todayTx.length} entri dicatat</div></div>
+    <div class="stat-card green"><div class="s-icon">💰</div><div class="s-label">Untung Hari Ini</div><div class="s-value green">${rp(totalUntungHari)}</div><div class="s-sub">estimasi bersih</div></div>
+    <div class="stat-card gold"><div class="s-icon">📦</div><div class="s-label">Jenis Layanan</div><div class="s-value gold">${jenis.length}</div><div class="s-sub">layanan aktif</div></div>
+    <div class="stat-card sky"><div class="s-icon">🏆</div><div class="s-label">Total Untung</div><div class="s-value blue">${rp(totalUntungAll)}</div><div class="s-sub">${totalTrxAll} trx kumulatif</div></div>
+  `;
+
+  // Rekap mini
+  const dr=document.getElementById('dash-rekap');
+  const top=jenis.map(j=>{
+    const u=todayTx.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.keuntungan,0);
+    const c=todayTx.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.jumlah,0);
+    return {...j,u,c};
+  }).sort((a,b)=>b.u-a.u).slice(0,5);
+  if(!top.some(j=>j.u>0)){dr.innerHTML='<div class="empty-state"><div class="e-icon">📈</div>Belum ada transaksi hari ini</div>';}
+  else dr.innerHTML=top.filter(j=>j.u>0).map(j=>`
+    <div class="rekap-row">
+      <div class="rekap-icon">${j.icon}</div>
+      <div class="rekap-info"><div class="ri-name">${j.name}</div><div class="ri-count">${j.c} transaksi</div></div>
+      <div class="rekap-profit"><div class="rp-val">${rp(j.u)}</div><div class="rp-label">hari ini</div></div>
+    </div>`).join('');
+
+  // Recent
+  const drec=document.getElementById('dash-recent');
+  const recent=[...transaksi].reverse().slice(0,6);
+  if(!recent.length){drec.innerHTML='<div class="empty-state"><div class="e-icon">🕐</div>Belum ada catatan</div>';}
+  else drec.innerHTML=recent.map(t=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:1.2rem">${t.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:.82rem;font-weight:700">${t.namaJenis}</div>
+        <div style="font-size:.7rem;color:var(--muted)">${new Date(t.date).toLocaleString('id-ID')}</div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:800;color:var(--green)">${rp(t.keuntungan)}</div>
+    </div>`).join('');
+}
+
+// ============ INIT ============
+renderDashboard();
+</script>
+</body>
+</html>
