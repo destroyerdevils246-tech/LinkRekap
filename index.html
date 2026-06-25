@@ -139,6 +139,16 @@ tr:hover td{background:#FAFBFF}
 .prog-bar{height:6px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden}
 .prog-fill{height:100%;background:linear-gradient(90deg,var(--bri),var(--sky));border-radius:99px;transition:.5s}
 
+/* TX FLOW TOGGLE */
+.flow-toggle{display:flex;gap:0;border:2px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px;max-width:340px}
+.flow-btn{flex:1;padding:10px 16px;border:none;background:#fff;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:7px}
+.flow-btn.masuk.active{background:#D1FAE5;color:#065F46}
+.flow-btn.keluar.active{background:#FEE2E2;color:var(--red)}
+.flow-btn:not(.active){color:var(--muted)}
+.flow-btn:not(.active):hover{background:var(--bg)}
+.stat-card.red::before{background:var(--red)}
+.stat-card .s-value.red{color:var(--red)}
+
 @media(max-width:600px){
   .main{padding:16px 12px}
   .stats-grid{grid-template-columns:1fr 1fr}
@@ -200,12 +210,26 @@ tr:hover td{background:#FAFBFF}
     <h2>⚙️ Jenis Transaksi</h2>
     <p>Kelola jenis layanan dan keuntungan per transaksi</p>
   </div>
+  <!-- SALDO AWAL -->
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">🏦</div>Saldo Awal / Modal</div>
+    <div class="form-grid" style="max-width:440px">
+      <div class="field"><label>Saldo Awal (Rp)</label><input id="saldo-awal-input" type="number" min="0" placeholder="0" oninput="saveSaldoAwal()"/></div>
+    </div>
+    <div style="font-size:.78rem;color:var(--muted);margin-top:-6px">Saldo ini digunakan sebagai dasar perhitungan di Rekap & Keuntungan.</div>
+  </div>
   <div class="card">
     <div class="card-title"><div class="ct-icon">➕</div>Tambah / Edit Jenis</div>
     <div class="form-grid">
       <div class="field"><label>Nama Layanan</label><input id="j-name" placeholder="Tarik Tunai"/></div>
       <div class="field"><label>Ikon (emoji)</label><input id="j-icon" placeholder="💵" maxlength="4"/></div>
       <div class="field"><label>Keuntungan per Transaksi (Rp)</label><input id="j-fee" type="number" placeholder="2000" min="0"/></div>
+      <div class="field"><label>Jenis Arus</label>
+        <select id="j-tipe">
+          <option value="keluar">💸 Uang Keluar (nasabah ambil uang)</option>
+          <option value="masuk">💰 Uang Masuk (nasabah setor uang)</option>
+        </select>
+      </div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" onclick="saveJenis()">💾 Simpan</button>
@@ -217,7 +241,7 @@ tr:hover td{background:#FAFBFF}
     <div class="card-title"><div class="ct-icon">📋</div>Daftar Layanan</div>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Layanan</th><th>Keuntungan / Trx</th><th>Total Trx</th><th>Total Untung</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Layanan</th><th>Arus</th><th>Nominal/Trx</th><th>Keuntungan / Trx</th><th>Total Trx</th><th>Total Untung</th><th>Aksi</th></tr></thead>
         <tbody id="jenis-tbody"></tbody>
       </table>
     </div>
@@ -232,6 +256,11 @@ tr:hover td{background:#FAFBFF}
   </div>
   <div class="card">
     <div class="card-title"><div class="ct-icon">🏷️</div>Pilih Jenis Layanan</div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn btn-sm" id="filter-all-btn" onclick="setCatatFilter('all')" style="background:var(--bri);color:#fff">Semua</button>
+      <button class="btn btn-sm btn-ghost" id="filter-keluar-btn" onclick="setCatatFilter('keluar')">💸 Uang Keluar</button>
+      <button class="btn btn-sm btn-ghost" id="filter-masuk-btn" onclick="setCatatFilter('masuk')">💰 Uang Masuk</button>
+    </div>
     <div class="tx-type-grid" id="tx-type-grid">
       <div class="empty-state"><div class="e-icon">⚙️</div>Belum ada jenis transaksi.<br/>Tambahkan di menu <strong>Jenis Transaksi</strong>.</div>
     </div>
@@ -240,21 +269,35 @@ tr:hover td{background:#FAFBFF}
     <div class="card-title"><div class="ct-icon">✏️</div>Detail Transaksi</div>
     <div class="form-grid">
       <div class="field"><label>Jenis Dipilih</label><input id="c-jenis-display" readonly/></div>
-      <div class="field"><label>Jumlah Transaksi</label><input id="c-jumlah" type="number" min="1" value="1" oninput="updateCatatPreview()"/></div>
+      <div class="field"><label>Jumlah Transaksi (kali)</label><input id="c-jumlah" type="number" min="1" value="1" oninput="updateCatatPreview()"/></div>
+      <div class="field"><label>Nominal per Transaksi (Rp)</label><input id="c-nominal" type="number" min="0" placeholder="0" oninput="updateCatatPreview()"/></div>
       <div class="field"><label>Catatan (opsional)</label><input id="c-note" placeholder="Nama nasabah, keterangan..."/></div>
     </div>
-    <div style="background:var(--bri-light);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <div style="font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px">Estimasi Keuntungan</div>
-        <div style="font-size:1.5rem;font-weight:900;color:var(--green);font-family:'JetBrains Mono',monospace" id="catat-preview">Rp 0</div>
+    <div style="background:var(--bri-light);border-radius:10px;padding:14px 18px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px">Estimasi Keuntungan</div>
+          <div style="font-size:1.5rem;font-weight:900;color:var(--green);font-family:'JetBrains Mono',monospace" id="catat-preview">Rp 0</div>
+        </div>
+        <div style="font-size:2rem" id="catat-flow-icon">💰</div>
       </div>
-      <div style="font-size:2rem">💰</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:.7rem;color:var(--muted);font-weight:700;text-transform:uppercase">Total Nominal</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.95rem" id="catat-nominal-preview">Rp 0</div>
+        </div>
+        <div>
+          <div style="font-size:.7rem;color:var(--muted);font-weight:700;text-transform:uppercase">Arus Dana</div>
+          <div style="font-weight:800;font-size:.9rem" id="catat-flow-label">–</div>
+        </div>
+      </div>
     </div>
     <div style="display:flex;gap:10px">
       <button class="btn btn-primary" onclick="simpanTx()">✅ Simpan Transaksi</button>
       <button class="btn btn-ghost" onclick="clearCatat()">✖ Batal</button>
     </div>
     <input type="hidden" id="c-jenis-id"/>
+    <input type="hidden" id="c-jenis-tipe"/>
   </div>
 </div>
 
@@ -265,8 +308,18 @@ tr:hover td{background:#FAFBFF}
     <p>Ringkasan total transaksi dan keuntungan</p>
   </div>
   <div class="stats-grid" id="rekap-stats"></div>
+  <!-- SALDO SUMMARY -->
+  <div class="card">
+    <div class="card-title"><div class="ct-icon">💳</div>Rekap Saldo</div>
+    <div class="stats-grid" id="rekap-saldo"></div>
+  </div>
   <div class="card">
     <div class="card-title"><div class="ct-icon">📊</div>Keuntungan per Jenis Layanan</div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn btn-sm" id="rdFilter-all" onclick="setRekapFilter('all')" style="background:var(--bri);color:#fff">Semua</button>
+      <button class="btn btn-sm btn-ghost" id="rdFilter-keluar" onclick="setRekapFilter('keluar')">💸 Keluar</button>
+      <button class="btn btn-sm btn-ghost" id="rdFilter-masuk" onclick="setRekapFilter('masuk')">💰 Masuk</button>
+    </div>
     <div id="rekap-detail"></div>
   </div>
   <div class="card">
@@ -292,13 +345,18 @@ tr:hover td{background:#FAFBFF}
       <select id="rw-filter-jenis" onchange="renderRiwayat()">
         <option value="">Semua Jenis</option>
       </select>
+      <select id="rw-filter-tipe" onchange="renderRiwayat()" style="max-width:180px">
+        <option value="">Semua Arus</option>
+        <option value="keluar">💸 Uang Keluar</option>
+        <option value="masuk">💰 Uang Masuk</option>
+      </select>
       <input type="date" id="rw-filter-date" onchange="renderRiwayat()" style="max-width:180px"/>
       <button class="btn btn-ghost btn-sm" onclick="clearRiwayatFilter()">✖ Reset</button>
       <button class="btn btn-danger btn-sm" onclick="hapusSemua()" style="margin-left:auto">🗑️ Hapus Semua</button>
     </div>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Waktu</th><th>Layanan</th><th>Jumlah Trx</th><th>Keuntungan</th><th>Catatan</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Waktu</th><th>Layanan</th><th>Arus</th><th>Jumlah Trx</th><th>Nominal</th><th>Keuntungan</th><th>Catatan</th><th>Aksi</th></tr></thead>
         <tbody id="rw-tbody"></tbody>
       </table>
     </div>
@@ -317,20 +375,23 @@ tr:hover td{background:#FAFBFF}
 // ============ DATA ============
 let jenis = JSON.parse(localStorage.getItem('bl_jenis')||'[]');
 let transaksi = JSON.parse(localStorage.getItem('bl_transaksi')||'[]');
+let saldoAwal = parseFloat(localStorage.getItem('bl_saldo_awal')||'0');
 let selectedJenisId = null;
 let filterActive = false;
+let catatFilter = 'all';
+let rekapFilter = 'all';
 
 // Seed default jenis
 if(!jenis.length){
   jenis = [
-    {id:1,name:'Tarik Tunai',icon:'💵',fee:2000},
-    {id:2,name:'Setor Tunai',icon:'🏦',fee:2000},
-    {id:3,name:'Transfer',icon:'↔️',fee:3000},
-    {id:4,name:'Bayar Listrik',icon:'⚡',fee:2500},
-    {id:5,name:'Bayar BPJS',icon:'🏥',fee:2500},
-    {id:6,name:'Isi Pulsa / Data',icon:'📱',fee:1500},
-    {id:7,name:'Bayar PDAM',icon:'💧',fee:2000},
-    {id:8,name:'Angsuran / Kredit',icon:'📝',fee:3000},
+    {id:1,name:'Tarik Tunai',icon:'💵',fee:2000,tipe:'keluar'},
+    {id:2,name:'Setor Tunai',icon:'🏦',fee:2000,tipe:'masuk'},
+    {id:3,name:'Transfer',icon:'↔️',fee:3000,tipe:'keluar'},
+    {id:4,name:'Bayar Listrik',icon:'⚡',fee:2500,tipe:'keluar'},
+    {id:5,name:'Bayar BPJS',icon:'🏥',fee:2500,tipe:'keluar'},
+    {id:6,name:'Isi Pulsa / Data',icon:'📱',fee:1500,tipe:'keluar'},
+    {id:7,name:'Bayar PDAM',icon:'💧',fee:2000,tipe:'keluar'},
+    {id:8,name:'Angsuran / Kredit',icon:'📝',fee:3000,tipe:'keluar'},
   ];
   save();
 }
@@ -338,6 +399,17 @@ if(!jenis.length){
 function save(){
   localStorage.setItem('bl_jenis',JSON.stringify(jenis));
   localStorage.setItem('bl_transaksi',JSON.stringify(transaksi));
+  localStorage.setItem('bl_saldo_awal',String(saldoAwal));
+}
+
+function saveSaldoAwal(){
+  saldoAwal=parseFloat(document.getElementById('saldo-awal-input').value)||0;
+  save();
+}
+
+function loadSaldoAwalInput(){
+  const el=document.getElementById('saldo-awal-input');
+  if(el)el.value=saldoAwal||'';
 }
 
 function rp(n){return 'Rp '+Number(n).toLocaleString('id-ID')}
@@ -364,7 +436,7 @@ function goPage(p){
   document.getElementById('page-'+p).classList.add('active');
   const pages=['dashboard','jenis','catat','rekap','riwayat'];
   document.querySelectorAll('.nav-tab')[pages.indexOf(p)].classList.add('active');
-  const renders={dashboard:renderDashboard,jenis:renderJenis,catat:renderCatatPage,rekap:renderRekap,riwayat:renderRiwayat};
+  const renders={dashboard:renderDashboard,jenis:()=>{renderJenis();loadSaldoAwalInput();},catat:renderCatatPage,rekap:renderRekap,riwayat:renderRiwayat};
   if(renders[p])renders[p]();
 }
 
@@ -373,14 +445,16 @@ function saveJenis(){
   const name=document.getElementById('j-name').value.trim();
   const icon=document.getElementById('j-icon').value.trim()||'💳';
   const fee=parseFloat(document.getElementById('j-fee').value)||0;
+  const nominal=parseFloat(document.getElementById('j-nominal').value)||0;
+  const tipe=document.getElementById('j-tipe').value||'keluar';
   const editId=document.getElementById('j-edit-id').value;
   if(!name){showToast('Nama layanan wajib diisi!',false);return;}
   if(editId){
     const idx=jenis.findIndex(j=>j.id==editId);
-    jenis[idx]={...jenis[idx],name,icon,fee};
+    jenis[idx]={...jenis[idx],name,icon,fee,nominal,tipe};
     showToast('✅ Layanan diperbarui!');
   } else {
-    jenis.push({id:nextJenisId(),name,icon,fee});
+    jenis.push({id:nextJenisId(),name,icon,fee,nominal,tipe});
     showToast('✅ Layanan ditambahkan!');
   }
   save();clearJenisForm();renderJenis();
@@ -390,6 +464,8 @@ function editJenis(id){
   document.getElementById('j-name').value=j.name;
   document.getElementById('j-icon').value=j.icon;
   document.getElementById('j-fee').value=j.fee;
+  document.getElementById('j-nominal').value=j.nominal||0;
+  document.getElementById('j-tipe').value=j.tipe||'keluar';
   document.getElementById('j-edit-id').value=j.id;
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -399,16 +475,20 @@ function deleteJenis(id){
   save();renderJenis();showToast('Layanan dihapus.');
 }
 function clearJenisForm(){
-  ['j-name','j-icon','j-fee','j-edit-id'].forEach(id=>document.getElementById(id).value='');
+  ['j-name','j-icon','j-fee','j-nominal','j-edit-id'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('j-tipe').value='keluar';
 }
 function renderJenis(){
   const tbody=document.getElementById('jenis-tbody');
-  if(!jenis.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px">Belum ada layanan</td></tr>';return;}
+  if(!jenis.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">Belum ada layanan</td></tr>';return;}
   tbody.innerHTML=jenis.map(j=>{
     const txCount=transaksi.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.jumlah,0);
-    const totalUntung=txCount*j.fee;
+    const totalUntung=transaksi.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.keuntungan,0);
+    const tipeBadge=j.tipe==='masuk'?'<span class="badge badge-green">💰 Masuk</span>':'<span class="badge" style="background:#FEE2E2;color:#991B1B">💸 Keluar</span>';
     return `<tr>
       <td><span style="font-size:1.2rem">${j.icon}</span> <strong>${j.name}</strong></td>
+      <td>${tipeBadge}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--muted);font-weight:600">${rp(j.nominal||0)}</td>
       <td><span style="font-family:'JetBrains Mono',monospace;color:var(--green);font-weight:700">${rp(j.fee)}</span></td>
       <td><span class="badge badge-blue">${txCount} trx</span></td>
       <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--green)">${rp(totalUntung)}</td>
@@ -421,19 +501,37 @@ function renderJenis(){
 }
 
 // ============ CATAT ============
+function setCatatFilter(f){
+  catatFilter=f;
+  ['all','keluar','masuk'].forEach(x=>{
+    const btn=document.getElementById('filter-'+x+'-btn');
+    if(!btn)return;
+    btn.style.background=x===f?'var(--bri)':'';
+    btn.style.color=x===f?'#fff':'';
+    btn.className='btn btn-sm '+(x===f?'':'btn-ghost');
+  });
+  renderCatatPage();
+}
 function renderCatatPage(){
   const grid=document.getElementById('tx-type-grid');
+  let filtered=jenis;
+  if(catatFilter!=='all')filtered=jenis.filter(j=>(j.tipe||'keluar')===catatFilter);
   if(!jenis.length){
     grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">⚙️</div>Belum ada jenis transaksi.<br/>Tambahkan di menu <strong>Jenis Transaksi</strong>.</div>';
     return;
   }
-  grid.innerHTML=jenis.map(j=>`
-    <div class="tx-type-btn ${selectedJenisId===j.id?'selected':''}" onclick="selectJenis(${j.id})">
-      <div class="tt-icon">${j.icon}</div>
-      <div class="tt-name">${j.name}</div>
-      <div class="tt-fee">+${rp(j.fee)}/trx</div>
-    </div>
-  `).join('');
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">🔍</div>Tidak ada layanan dengan filter ini.</div>';
+  } else {
+    grid.innerHTML=filtered.map(j=>`
+      <div class="tx-type-btn ${selectedJenisId===j.id?'selected':''}" onclick="selectJenis(${j.id})">
+        <div class="tt-icon">${j.icon}</div>
+        <div class="tt-name">${j.name}</div>
+        <div style="font-size:.65rem;margin-top:2px">${(j.tipe||'keluar')==='masuk'?'<span style="color:#065F46;font-weight:700">💰 Masuk</span>':'<span style="color:#991B1B;font-weight:700">💸 Keluar</span>'}</div>
+        <div class="tt-fee">+${rp(j.fee)}/trx</div>
+      </div>
+    `).join('');
+  }
   document.getElementById('catat-form-card').style.display=selectedJenisId?'block':'none';
   if(selectedJenisId)updateCatatPreview();
 }
@@ -442,7 +540,9 @@ function selectJenis(id){
   const j=jenis.find(x=>x.id===id);
   document.getElementById('c-jenis-display').value=j.icon+' '+j.name;
   document.getElementById('c-jenis-id').value=id;
+  document.getElementById('c-jenis-tipe').value=j.tipe||'keluar';
   document.getElementById('c-jumlah').value=1;
+  document.getElementById('c-nominal').value=j.nominal||0;
   renderCatatPage();
   document.getElementById('catat-form-card').scrollIntoView({behavior:'smooth',block:'nearest'});
   updateCatatPreview();
@@ -451,16 +551,25 @@ function updateCatatPreview(){
   if(!selectedJenisId)return;
   const j=jenis.find(x=>x.id===selectedJenisId);
   const jumlah=parseInt(document.getElementById('c-jumlah').value)||0;
+  const nominal=parseFloat(document.getElementById('c-nominal').value)||0;
+  const tipe=j.tipe||'keluar';
   document.getElementById('catat-preview').textContent=rp(j.fee*jumlah);
+  document.getElementById('catat-nominal-preview').textContent=rp(nominal*jumlah);
+  const flowLabel=document.getElementById('catat-flow-label');
+  const flowIcon=document.getElementById('catat-flow-icon');
+  if(tipe==='masuk'){flowLabel.textContent='💰 Uang Masuk';flowLabel.style.color='#065F46';flowIcon.textContent='💰';}
+  else{flowLabel.textContent='💸 Uang Keluar';flowLabel.style.color='#991B1B';flowIcon.textContent='💸';}
 }
 function simpanTx(){
   const jenisId=parseInt(document.getElementById('c-jenis-id').value);
   const jumlah=parseInt(document.getElementById('c-jumlah').value)||0;
+  const nominal=parseFloat(document.getElementById('c-nominal').value)||0;
   const note=document.getElementById('c-note').value.trim();
   if(!jenisId){showToast('Pilih jenis transaksi!',false);return;}
   if(jumlah<1){showToast('Jumlah minimal 1!',false);return;}
   const j=jenis.find(x=>x.id===jenisId);
-  transaksi.push({id:nextTxId(),jenisId,namaJenis:j.name,icon:j.icon,fee:j.fee,jumlah,keuntungan:j.fee*jumlah,note,date:new Date().toISOString()});
+  const tipe=j.tipe||'keluar';
+  transaksi.push({id:nextTxId(),jenisId,namaJenis:j.name,icon:j.icon,fee:j.fee,nominal,tipe,jumlah,keuntungan:j.fee*jumlah,totalNominal:nominal*jumlah,note,date:new Date().toISOString()});
   save();
   showToast(`✅ ${jumlah} transaksi ${j.name} disimpan! +${rp(j.fee*jumlah)}`);
   clearCatat();
@@ -469,11 +578,24 @@ function clearCatat(){
   selectedJenisId=null;
   document.getElementById('c-jumlah').value=1;
   document.getElementById('c-note').value='';
+  document.getElementById('c-nominal').value='';
   document.getElementById('catat-form-card').style.display='none';
   renderCatatPage();
 }
 
 // ============ REKAP ============
+let rekapDetailFilter='all';
+function setRekapFilter(f){
+  rekapDetailFilter=f;
+  ['all','keluar','masuk'].forEach(x=>{
+    const btn=document.getElementById('rdFilter-'+x);
+    if(!btn)return;
+    btn.style.background=x===f?'var(--bri)':'';
+    btn.style.color=x===f?'#fff':'';
+    btn.className='btn btn-sm '+(x===f?'':'btn-ghost');
+  });
+  renderRekapDetail(filterActive?transaksi.filter(t=>{const f=document.getElementById('f-from').value,to=document.getElementById('f-to').value,d=new Date(t.date);return (f?d>=new Date(f):true)&&(to?d<=new Date(to+'T23:59:59'):true);}):transaksi);
+}
 function renderRekap(){
   const todayStr=new Date().toDateString();
   const todayTx=transaksi.filter(t=>new Date(t.date).toDateString()===todayStr);
@@ -487,22 +609,39 @@ function renderRekap(){
     <div class="stat-card gold"><div class="s-icon">📈</div><div class="s-label">Total Semua Trx</div><div class="s-value gold">${totalTrxAll}</div><div class="s-sub">sejak awal</div></div>
     <div class="stat-card sky"><div class="s-icon">🏆</div><div class="s-label">Total Untung</div><div class="s-value blue">${rp(totalUntungAll)}</div><div class="s-sub">kumulatif</div></div>
   `;
+  // Saldo rekap
+  const totalNominalKeluar=transaksi.filter(t=>(t.tipe||'keluar')==='keluar').reduce((a,t)=>a+(t.totalNominal||0),0);
+  const totalNominalMasuk=transaksi.filter(t=>(t.tipe||'keluar')==='masuk').reduce((a,t)=>a+(t.totalNominal||0),0);
+  const totalKeuntungan=transaksi.reduce((a,t)=>a+t.keuntungan,0);
+  // Saldo Akhir = Saldo Awal - Total Keluar + Total Masuk + Total Keuntungan
+  const saldoAkhir=saldoAwal - totalNominalKeluar + totalNominalMasuk + totalKeuntungan;
+  document.getElementById('rekap-saldo').innerHTML=`
+    <div class="stat-card blue"><div class="s-icon">🏦</div><div class="s-label">Saldo Awal</div><div class="s-value blue">${rp(saldoAwal)}</div><div class="s-sub">modal awal</div></div>
+    <div class="stat-card red"><div class="s-icon">💸</div><div class="s-label">Total Keluar</div><div class="s-value red">${rp(totalNominalKeluar)}</div><div class="s-sub">nominal uang keluar</div></div>
+    <div class="stat-card green"><div class="s-icon">💰</div><div class="s-label">Total Masuk</div><div class="s-value green">${rp(totalNominalMasuk)}</div><div class="s-sub">nominal uang masuk</div></div>
+    <div class="stat-card sky"><div class="s-icon">🏆</div><div class="s-label">Total Keuntungan</div><div class="s-value green">${rp(totalKeuntungan)}</div><div class="s-sub">akumulasi fee</div></div>
+    <div class="stat-card gold"><div class="s-icon">💳</div><div class="s-label">Saldo Akhir</div><div class="s-value ${saldoAkhir>=0?'gold':'red'}">${rp(saldoAkhir)}</div><div class="s-sub">Awal − Keluar + Masuk + Untung</div></div>
+  `;
   renderRekapDetail(transaksi);
 }
 function renderRekapDetail(data){
   const el=document.getElementById('rekap-detail');
   if(!jenis.length){el.innerHTML='<div class="empty-state"><div class="e-icon">📊</div>Belum ada data</div>';return;}
-  const maxUntung=Math.max(...jenis.map(j=>data.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.keuntungan,0)),1);
-  el.innerHTML=jenis.map(j=>{
+  let filteredJenis=jenis;
+  if(rekapDetailFilter!=='all')filteredJenis=jenis.filter(j=>(j.tipe||'keluar')===rekapDetailFilter);
+  const maxUntung=Math.max(...filteredJenis.map(j=>data.filter(t=>t.jenisId===j.id).reduce((a,t)=>a+t.keuntungan,0)),1);
+  el.innerHTML=filteredJenis.map(j=>{
     const txData=data.filter(t=>t.jenisId===j.id);
     const count=txData.reduce((a,t)=>a+t.jumlah,0);
     const untung=txData.reduce((a,t)=>a+t.keuntungan,0);
+    const totalNom=txData.reduce((a,t)=>a+(t.totalNominal||0),0);
     const pct=Math.round((untung/maxUntung)*100);
+    const tipeBadge=(j.tipe||'keluar')==='masuk'?'<span class="badge badge-green" style="font-size:.62rem">💰 Masuk</span>':'<span class="badge" style="background:#FEE2E2;color:#991B1B;font-size:.62rem">💸 Keluar</span>';
     return `<div class="rekap-row">
       <div class="rekap-icon">${j.icon}</div>
       <div class="rekap-info">
-        <div class="ri-name">${j.name}</div>
-        <div class="ri-count">${count} transaksi · ${rp(j.fee)}/trx</div>
+        <div class="ri-name">${j.name} ${tipeBadge}</div>
+        <div class="ri-count">${count} transaksi · ${rp(j.fee)}/trx · nominal ${rp(totalNom)}</div>
         <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
       </div>
       <div class="rekap-profit">
@@ -510,7 +649,7 @@ function renderRekapDetail(data){
         <div class="rp-label">keuntungan</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('')||'<div class="empty-state"><div class="e-icon">📊</div>Belum ada transaksi</div>';
 }
 function applyFilter(){
   const from=document.getElementById('f-from').value;
@@ -524,11 +663,15 @@ function applyFilter(){
   });
   const totalTrx=filtered.reduce((a,t)=>a+t.jumlah,0);
   const totalUntung=filtered.reduce((a,t)=>a+t.keuntungan,0);
+  const nomKeluar=filtered.filter(t=>(t.tipe||'keluar')==='keluar').reduce((a,t)=>a+(t.totalNominal||0),0);
+  const nomMasuk=filtered.filter(t=>(t.tipe||'keluar')==='masuk').reduce((a,t)=>a+(t.totalNominal||0),0);
   const el=document.getElementById('rekap-filter-result');
   el.innerHTML=`
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px">
-      <div class="stat-card" style="flex:1;min-width:160px"><div class="s-icon">📊</div><div class="s-label">Total Transaksi</div><div class="s-value blue">${totalTrx}</div></div>
-      <div class="stat-card" style="flex:1;min-width:160px"><div class="s-icon">💰</div><div class="s-label">Total Untung</div><div class="s-value green">${rp(totalUntung)}</div></div>
+      <div class="stat-card" style="flex:1;min-width:140px"><div class="s-icon">📊</div><div class="s-label">Total Transaksi</div><div class="s-value blue">${totalTrx}</div></div>
+      <div class="stat-card" style="flex:1;min-width:140px"><div class="s-icon">💰</div><div class="s-label">Total Untung</div><div class="s-value green">${rp(totalUntung)}</div></div>
+      <div class="stat-card" style="flex:1;min-width:140px"><div class="s-icon">💸</div><div class="s-label">Nominal Keluar</div><div class="s-value red">${rp(nomKeluar)}</div></div>
+      <div class="stat-card" style="flex:1;min-width:140px"><div class="s-icon">💰</div><div class="s-label">Nominal Masuk</div><div class="s-value green">${rp(nomMasuk)}</div></div>
     </div>
   `;
   renderRekapDetail(filtered);
@@ -546,6 +689,7 @@ function resetFilter(){
 function renderRiwayat(){
   const filterJenis=document.getElementById('rw-filter-jenis').value;
   const filterDate=document.getElementById('rw-filter-date').value;
+  const filterTipe=document.getElementById('rw-filter-tipe').value;
 
   // populate filter select
   const sel=document.getElementById('rw-filter-jenis');
@@ -561,19 +705,24 @@ function renderRiwayat(){
   let data=[...transaksi].reverse();
   if(filterJenis)data=data.filter(t=>String(t.jenisId)===filterJenis);
   if(filterDate)data=data.filter(t=>t.date.startsWith(filterDate));
+  if(filterTipe)data=data.filter(t=>(t.tipe||'keluar')===filterTipe);
 
   const tbody=document.getElementById('rw-tbody');
   const empty=document.getElementById('rw-empty');
   if(!data.length){tbody.innerHTML='';empty.style.display='block';return;}
   empty.style.display='none';
-  tbody.innerHTML=data.map(t=>`<tr>
+  tbody.innerHTML=data.map(t=>{
+    const tipeBadge=(t.tipe||'keluar')==='masuk'?'<span class="badge badge-green">💰 Masuk</span>':'<span class="badge" style="background:#FEE2E2;color:#991B1B">💸 Keluar</span>';
+    return `<tr>
     <td style="font-size:.78rem;color:var(--muted)">${new Date(t.date).toLocaleString('id-ID')}</td>
     <td><span style="font-size:1.1rem">${t.icon}</span> <strong>${t.namaJenis}</strong></td>
+    <td>${tipeBadge}</td>
     <td><span class="badge badge-blue">${t.jumlah}×</span></td>
+    <td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--muted)">${rp(t.totalNominal||0)}</td>
     <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--green)">${rp(t.keuntungan)}</td>
     <td style="color:var(--muted);font-size:.8rem">${t.note||'–'}</td>
     <td><button class="btn btn-danger btn-sm" onclick="hapusTx(${t.id})">🗑️</button></td>
-  </tr>`).join('');
+  </tr>`;}).join('');
 }
 function hapusTx(id){
   if(!confirm('Hapus transaksi ini?'))return;
@@ -587,6 +736,7 @@ function hapusSemua(){
 function clearRiwayatFilter(){
   document.getElementById('rw-filter-jenis').value='';
   document.getElementById('rw-filter-date').value='';
+  document.getElementById('rw-filter-tipe').value='';
   renderRiwayat();
 }
 
